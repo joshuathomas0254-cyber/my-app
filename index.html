@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Click Counter App</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 100px; }
+    button { font-size: 20px; padding: 10px 20px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Button Clicks: <span id="count">0</span></h1>
+  <button onclick="increase()">Click Me!</button>
+
+  <script>
+    let clicks = 0;
+    function increase() {
+      clicks++;
+      document.getElementById("count").innerText = clicks;
+    }
+  </script>
+</body>
+</html>
