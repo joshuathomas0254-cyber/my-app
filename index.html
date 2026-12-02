@@ -3,229 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Onfon Support Desk Helper</title>
+  <title>WhatsApp Team Support Hub</title>
   <style>
     :root {
-      --primary: #0f62fe;
-      --bg: #f4f6f9;
+      --wa: #128c7e;
+      --wa-light: #25d366;
+      --bg: #f0f2f5;
       --card: #ffffff;
-      --text: #161616;
-      --muted: #525252;
-      --border: #e0e0e0;
+      --text: #111b21;
+      --muted: #54656f;
+      --border: #d1d7db;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 960px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1050px; margin: 0 auto; }
     header {
-      background: var(--primary); color: white; padding: 18px 24px;
-      border-radius: 10px; display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+      background: var(--wa); color: white; padding: 16px 22px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
     }
-    header h1 { margin: 0; font-size: 1.35rem; }
-    .stats { display: flex; gap: 12px; font-size: 0.9rem; }
-    .stat-badge { background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px; }
-    .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
     .card {
-      background: var(--card); border-radius: 10px; padding: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px;
+      background: var(--card); border-radius: 10px; padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px;
     }
-    h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
     input, select, textarea {
       width: 100%; padding: 9px 11px; border: 1px solid var(--border);
-      border-radius: 6px; font-size: 0.95rem;
+      border-radius: 6px; font-size: 0.92rem;
     }
     button {
-      background: var(--primary); color: white; border: none; padding: 10px 16px;
-      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      background: var(--wa); color: white; border: none; padding: 9px 14px;
+      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
     }
     button:hover { opacity: 0.92; }
-    button.secondary { background: #393939; }
-    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); padding: 5px 10px; font-size: 0.8rem; }
-    button.danger { color: #da1e28; border-color: #da1e28; }
-    .template-item {
+    button.wa-btn { background: var(--wa-light); color: #0b141a; }
+    button.outline { background: transparent; color: var(--wa); border: 1px solid var(--wa); padding: 5px 10px; font-size: 0.8rem; }
+    button.danger { color: #d93025; border-color: #d93025; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tpl-box {
       border: 1px solid var(--border); border-radius: 6px; padding: 10px;
-      margin-bottom: 10px; background: #fafafa;
+      margin-bottom: 8px; background: #f9fafb;
     }
-    .template-item p { margin: 6px 0 8px; font-size: 0.85rem; color: var(--muted); white-space: pre-wrap; }
-    .template-form {
-      background: #eef4ff; border: 1px solid #b8d3ff; border-radius: 6px;
-      padding: 12px; margin-bottom: 12px; display: none;
+    .tpl-box p { margin: 4px 0 8px; font-size: 0.84rem; color: var(--muted); white-space: pre-wrap; }
+    .ticket {
+      border-left: 4px solid var(--wa); border: 1px solid var(--border);
+      border-left-width: 4px; padding: 12px; border-radius: 6px; margin-bottom: 10px;
     }
-    .ticket-card {
-      border-left: 4px solid var(--primary); border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      padding: 12px; border-radius: 6px; margin-bottom: 10px;
-    }
-    .ticket-card.Escalated { border-left-color: #da1e28; }
-    .ticket-card.Resolved { border-left-color: #24a148; }
-    .ticket-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.95rem; }
-    .tag {
-      font-size: 0.75rem; padding: 2px 8px; border-radius: 12px;
-      background: #e5f6ff; color: #0043ce;
-    }
-    .tag.Escalated { background: #fff1f1; color: #a2191f; }
-    .tag.Resolved { background: #defbe6; color: #0e6027; }
-    .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .ticket.Escalated { border-left-color: #d93025; }
+    .ticket.Resolved { border-left-color: #1e8e3e; }
+    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; background: #e7fce3; color: #128c7e; font-weight: 600; }
+    .badge.Escalated { background: #fce8e6; color: #c5221f; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Onfon Support Desk Helper</h1>
-      <div class="stats">
-        <span class="stat-badge">Total: <strong id="totalCount">0</strong></span>
-        <span class="stat-badge">Open: <strong id="openCount">0</strong></span>
-        <span class="stat-badge">Escalated: <strong id="escCount">0</strong></span>
-        <span class="stat-badge">Resolved: <strong id="resCount">0</strong></span>
+      <h1>WhatsApp Customer Collaboration Hub</h1>
+      <div style="font-size:0.88rem;">
+        Open: <strong id="openCnt">0</strong> &nbsp;|&nbsp;
+        Escalated: <strong id="escCnt">0</strong> &nbsp;|&nbsp;
+        Resolved: <strong id="resCnt">0</strong>
       </div>
     </header>
 
     <div class="grid">
+      <!-- Left Column: New Message + Quick Replies -->
       <div>
         <div class="card">
-          <h2>Log Customer Inquiry</h2>
-          <label>Ticket / Reference ID</label>
-          <input id="refId" placeholder="e.g. TKT-1042" />
+          <h2>New Customer WhatsApp Thread</h2>
+          <label>Customer Phone (with country code, no +)</label>
+          <input id="phone" placeholder="e.g. 254712345678" />
 
-          <label>Channel</label>
-          <select id="channel">
-            <option>WhatsApp</option>
-            <option>Discord</option>
-            <option>Phone Call</option>
-            <option>Email</option>
+          <label>Customer Name / Ticket Ref</label>
+          <input id="custName" placeholder="e.g. Acme Ltd / TKT-204" />
+
+          <label>Assigned Team / Department</label>
+          <select id="dept">
+            <option>Frontline Support</option>
+            <option>Technical / API Team</option>
+            <option>Billing & Refunds</option>
+            <option>Account Onboarding</option>
           </select>
 
-          <label>Issue Category</label>
-          <select id="category">
-            <option>Bulk SMS / API Delivery</option>
-            <option>USSD / Shortcode Issue</option>
-            <option>Billing / Top-Up / Refund</option>
-            <option>Account / Sender ID Setup</option>
-            <option>General Inquiry</option>
-          </select>
+          <label>Issue Summary</label>
+          <textarea id="issue" rows="2" placeholder="What does the customer need help with?"></textarea>
 
-          <label>Status</label>
-          <select id="status">
-            <option value="Open">Open</option>
-            <option value="Escalated">Escalated to Tech/Billing</option>
-            <option value="Resolved">Resolved</option>
-          </select>
+          <label>Reply Message to Send</label>
+          <textarea id="replyBox" rows="3" placeholder="Select a quick reply below or type your message..."></textarea>
 
-          <label>Summary Notes (No PII)</label>
-          <textarea id="notes" rows="2" placeholder="Brief description of issue & action taken..."></textarea>
-
-          <button style="margin-top: 12px; width: 100%;" onclick="addTicket()">+ Save Ticket</button>
+          <div class="row">
+            <button class="wa-btn" onclick="openWhatsApp()">Send via WhatsApp</button>
+            <button onclick="saveThread()">Log & Assign Ticket</button>
+          </div>
         </div>
 
         <div class="card">
           <div class="toolbar">
             <h2 style="border:none; margin:0; padding:0;">Quick Reply Templates</h2>
-            <div style="display:flex; gap:6px;">
-              <button class="outline" onclick="openTemplateForm()">+ New</button>
-              <button class="outline" onclick="resetTemplates()" title="Restore default templates">Reset</button>
+            <button class="outline" onclick="toggleTplForm()">+ Add Template</button>
+          </div>
+
+          <div id="tplForm" class="hidden" style="background:#e7fce3; padding:10px; border-radius:6px; margin-bottom:10px;">
+            <input type="hidden" id="editIdx" value="-1" />
+            <input id="newTplTitle" placeholder="Template Name (e.g. Sender ID Docs)" style="margin-bottom:6px;" />
+            <textarea id="newTplText" rows="2" placeholder="Use {name} to auto-insert customer name..."></textarea>
+            <div class="row">
+              <button onclick="saveTpl()">Save</button>
+              <button class="outline" onclick="toggleTplForm()">Cancel</button>
             </div>
           </div>
 
-          <div id="templateForm" class="template-form">
-            <input type="hidden" id="editTemplateIndex" value="-1" />
-            <label style="margin-top:0;">Template Title</label>
-            <input id="tplTitle" placeholder="e.g. Sender ID Documents Needed" />
-            <label>Reply Message</label>
-            <textarea id="tplText" rows="3" placeholder="Type the message you want to copy..."></textarea>
-            <div class="actions">
-              <button onclick="saveTemplate()">Save Template</button>
-              <button class="secondary" onclick="closeTemplateForm()">Cancel</button>
-            </div>
-          </div>
-
-          <div id="templates"></div>
+          <div id="tplList"></div>
         </div>
       </div>
 
+      <!-- Right Column: Team Queue & Handoff -->
       <div class="card">
         <div class="toolbar">
-          <h2 style="border:none; margin:0; padding:0;">Logged Tickets</h2>
-          <div style="display:flex; gap:8px;">
-            <select id="filterStatus" onchange="renderTickets()" style="width:auto; padding:6px;">
-              <option value="All">All Statuses</option>
-              <option value="Open">Open</option>
-              <option value="Escalated">Escalated</option>
-              <option value="Resolved">Resolved</option>
+          <h2 style="border:none; margin:0; padding:0;">Shared Team Queue</h2>
+          <div style="display:flex; gap:6px;">
+            <select id="deptFilter" onchange="renderQueue()" style="width:auto; padding:6px;">
+              <option value="All">All Departments</option>
+              <option>Frontline Support</option>
+              <option>Technical / API Team</option>
+              <option>Billing & Refunds</option>
+              <option>Account Onboarding</option>
             </select>
-            <button class="secondary" onclick="exportCSV()">Export CSV</button>
+            <button class="outline" onclick="exportCSV()">Export CSV</button>
           </div>
         </div>
-        <div id="ticketList"></div>
+        <div id="queueList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const defaultReplies = [
-      {
-        title: "Acknowledge & Investigate",
-        text: "Hello! Thank you for reaching out to Onfon Mobile Support. We have logged your inquiry and are currently reviewing it. We will update you shortly."
-      },
-      {
-        title: "Billing / Refund Request",
-        text: "Thank you for sharing the details. We have escalated your billing/refund query to our finance team for verification and will notify you once processed."
-      },
-      {
-        title: "Technical Escalation (SMS/USSD)",
-        text: "We have forwarded your technical issue to our engineering team with priority. Please bear with us as we resolve this as quickly as possible."
-      },
-      {
-        title: "Issue Resolved",
-        text: "Your issue has now been resolved. Please test on your end and let us know if you need any further assistance!"
-      }
+    const starterTemplates = [
+      { title: "Greeting & Ticket Logged", text: "Hello {name}! Thank you for contacting support. We have logged your request and are reviewing it right now." },
+      { title: "Request Account Details", text: "Hi {name}, could you please share your registered email or account username so we can check this for you?" },
+      { title: "Escalated to Tech Team", text: "Hi {name}, we have escalated your issue to our technical team with priority. We will update you as soon as it is resolved." },
+      { title: "Resolved & Follow-up", text: "Hello {name}, your issue has been resolved! Please confirm on your end if everything is working smoothly." }
     ];
 
-    let quickReplies = JSON.parse(localStorage.getItem("onfon_templates") || "null") || [...defaultReplies];
-    let tickets = JSON.parse(localStorage.getItem("onfon_tickets") || "[]");
-
-    function saveTemplatesStorage() {
-      localStorage.setItem("onfon_templates", JSON.stringify(quickReplies));
-    }
+    let templates = JSON.parse(localStorage.getItem("wa_templates") || "null") || starterTemplates;
+    let queue = JSON.parse(localStorage.getItem("wa_queue") || "[]");
 
     function renderTemplates() {
-      const container = document.getElementById("templates");
-      if (!quickReplies.length) {
-        container.innerHTML = "<p style='color:#6f6f6f; font-size:0.9rem;'>No templates yet. Click <strong>+ New</strong> to add one.</p>";
-        return;
-      }
-      container.innerHTML = quickReplies.map((t, i) => `
-        <div class="template-item">
+      document.getElementById("tplList").innerHTML = templates.map((t, i) => `
+        <div class="tpl-box">
           <strong>${t.title}</strong>
           <p>${t.text}</p>
-          <div class="actions">
-            <button class="outline" onclick="copyText(${i}, this)">Copy Reply</button>
-            <button class="outline" onclick="editTemplate(${i})">Edit</button>
-            <button class="outline danger" onclick="deleteTemplate(${i})">Delete</button>
+          <div class="row">
+            <button class="outline" onclick="useTemplate(${i})">Insert into Reply</button>
+            <button class="outline" onclick="editTpl(${i})">Edit</button>
+            <button class="outline danger" onclick="deleteTpl(${i})">Delete</button>
           </div>
         </div>
       `).join("");
     }
 
-    function openTemplateForm() {
-      document.getElementById("editTemplateIndex").value = "-1";
-      document.getElementById("tplTitle").value = "";
-      document.getElementById("tplText").value = "";
-      document.getElementById("templateForm").style.display = "block";
-      document.getElementById("tplTitle").focus();
+    function useTemplate(i) {
+      const name = document.getElementById("custName").value.trim() || "there";
+      document.getElementById("replyBox").value = templates[i].text.replace(/\{name\}/g, name);
     }
 
-    function editTemplate(index) {
-      document.getElementById("editTemplateIndex").value = index;
-      document.getElementById("tplTitle").value = quickReplies[index].title;
-      document.getElementById("tplText").value = quickReplies[index].text;
-      document.getElementById("templateForm").style.display = "block";
-      document.getElementById("tplTitle").focus();
+    function toggleTplForm() {
+      document.getElementById("editIdx").value = "-1";
+      document.getElementById("newTplTitle").value = "";
+      document.getElementById("newTplText").value = "";
+      document.getElementById("tplForm").classList.toggle("hidden");
     }
 
-    function closeTemplateForm() {
-      document.getElementById("templateForm").style.display = "none";
+    function editTpl(i) {
+      document.getElementById("editIdx").value = i;
+      document.getElementById("newTplTitle").value = templates[i].title;
+      document.getElementById("newTplText").value = templates[i].text;
+      document.getElementById("tplForm").classList.remove("hidden");
     }
 
+    function saveTpl() {
+      const title = document.getElementById("newTplTitle").value.trim();
+      const text = document.getElementById("newTplText").value.trim();
+      const idx = parseInt(document.getElementById("editIdx").value, 10);
+      if (!title || !text) return alert("Enter both title and message.");
+      if (idx >= 0) templates[idx] = { title, text };
+      else templates.unshift({ title, text });
+      localStorage.setItem("wa_templates", JSON.stringify(templates));
+      toggleTplForm();
+      renderTemplates();
+    }
+
+    function deleteTpl(i) {
+      templates.splice(i, 1);
+      localStorage.setItem("wa_templates", JSON.stringify(templates));
+      renderTemplates();
+    }
+
+    function openWhatsApp() {
+      const phone = document.getElementById("phone").value.replace(/\D/g, "");
+      const msg = document.getElementById("replyBox").value.trim();
+      if (!phone) return alert("Please enter the customer's phone number (e.g. 254712345678).");
+      const url = `https://wa.me{phone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    function saveThread() {
+      const phone = document.getElementById("phone").value.trim();
+      const custName = document.getElementById("custName").value.trim() || "Customer";
+      const dept = document.getElementById("dept").value;
+      const issue = document.getElementById("issue").value.trim();
+      const lastReply = document.getElementById("replyBox").value.trim();
+
+      queue.unshift({
