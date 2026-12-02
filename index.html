@@ -42,12 +42,17 @@
     }
     button:hover { opacity: 0.92; }
     button.secondary { background: #393939; }
-    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); padding: 6px 10px; font-size: 0.8rem; }
+    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); padding: 5px 10px; font-size: 0.8rem; }
+    button.danger { color: #da1e28; border-color: #da1e28; }
     .template-item {
       border: 1px solid var(--border); border-radius: 6px; padding: 10px;
       margin-bottom: 10px; background: #fafafa;
     }
-    .template-item p { margin: 4px 0 8px; font-size: 0.85rem; color: var(--muted); }
+    .template-item p { margin: 6px 0 8px; font-size: 0.85rem; color: var(--muted); white-space: pre-wrap; }
+    .template-form {
+      background: #eef4ff; border: 1px solid #b8d3ff; border-radius: 6px;
+      padding: 12px; margin-bottom: 12px; display: none;
+    }
     .ticket-card {
       border-left: 4px solid var(--primary); border-top: 1px solid var(--border);
       border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
@@ -62,7 +67,7 @@
     }
     .tag.Escalated { background: #fff1f1; color: #a2191f; }
     .tag.Resolved { background: #defbe6; color: #0e6027; }
-    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   </style>
 </head>
@@ -116,7 +121,26 @@
         </div>
 
         <div class="card">
-          <h2>Quick Reply Templates</h2>
+          <div class="toolbar">
+            <h2 style="border:none; margin:0; padding:0;">Quick Reply Templates</h2>
+            <div style="display:flex; gap:6px;">
+              <button class="outline" onclick="openTemplateForm()">+ New</button>
+              <button class="outline" onclick="resetTemplates()" title="Restore default templates">Reset</button>
+            </div>
+          </div>
+
+          <div id="templateForm" class="template-form">
+            <input type="hidden" id="editTemplateIndex" value="-1" />
+            <label style="margin-top:0;">Template Title</label>
+            <input id="tplTitle" placeholder="e.g. Sender ID Documents Needed" />
+            <label>Reply Message</label>
+            <textarea id="tplText" rows="3" placeholder="Type the message you want to copy..."></textarea>
+            <div class="actions">
+              <button onclick="saveTemplate()">Save Template</button>
+              <button class="secondary" onclick="closeTemplateForm()">Cancel</button>
+            </div>
+          </div>
+
           <div id="templates"></div>
         </div>
       </div>
@@ -140,7 +164,7 @@
   </div>
 
   <script>
-    const quickReplies = [
+    const defaultReplies = [
       {
         title: "Acknowledge & Investigate",
         text: "Hello! Thank you for reaching out to Onfon Mobile Support. We have logged your inquiry and are currently reviewing it. We will update you shortly."
@@ -159,84 +183,49 @@
       }
     ];
 
+    let quickReplies = JSON.parse(localStorage.getItem("onfon_templates") || "null") || [...defaultReplies];
     let tickets = JSON.parse(localStorage.getItem("onfon_tickets") || "[]");
+
+    function saveTemplatesStorage() {
+      localStorage.setItem("onfon_templates", JSON.stringify(quickReplies));
+    }
 
     function renderTemplates() {
       const container = document.getElementById("templates");
+      if (!quickReplies.length) {
+        container.innerHTML = "<p style='color:#6f6f6f; font-size:0.9rem;'>No templates yet. Click <strong>+ New</strong> to add one.</p>";
+        return;
+      }
       container.innerHTML = quickReplies.map((t, i) => `
         <div class="template-item">
           <strong>${t.title}</strong>
           <p>${t.text}</p>
-          <button class="outline" onclick="copyText(${i}, this)">Copy Reply</button>
+          <div class="actions">
+            <button class="outline" onclick="copyText(${i}, this)">Copy Reply</button>
+            <button class="outline" onclick="editTemplate(${i})">Edit</button>
+            <button class="outline danger" onclick="deleteTemplate(${i})">Delete</button>
+          </div>
         </div>
       `).join("");
     }
 
-    function copyText(index, btn) {
-      navigator.clipboard.writeText(quickReplies[index].text);
-      btn.innerText = "Copied!";
-      setTimeout(() => btn.innerText = "Copy Reply", 1500);
+    function openTemplateForm() {
+      document.getElementById("editTemplateIndex").value = "-1";
+      document.getElementById("tplTitle").value = "";
+      document.getElementById("tplText").value = "";
+      document.getElementById("templateForm").style.display = "block";
+      document.getElementById("tplTitle").focus();
     }
 
-    function addTicket() {
-      const refId = document.getElementById("refId").value.trim() || "TKT-" + Math.floor(1000 + Math.random() * 9000);
-      const channel = document.getElementById("channel").value;
-      const category = document.getElementById("category").value;
-      const status = document.getElementById("status").value;
-      const notes = document.getElementById("notes").value.trim();
-
-      tickets.unshift({
-        id: Date.now(),
-        refId,
-        channel,
-        category,
-        status,
-        notes,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-
-      document.getElementById("refId").value = "";
-      document.getElementById("notes").value = "";
-      saveAndRender();
+    function editTemplate(index) {
+      document.getElementById("editTemplateIndex").value = index;
+      document.getElementById("tplTitle").value = quickReplies[index].title;
+      document.getElementById("tplText").value = quickReplies[index].text;
+      document.getElementById("templateForm").style.display = "block";
+      document.getElementById("tplTitle").focus();
     }
 
-    function updateStatus(id, newStatus) {
-      tickets = tickets.map(t => t.id === id ? { ...t, status: newStatus } : t);
-      saveAndRender();
+    function closeTemplateForm() {
+      document.getElementById("templateForm").style.display = "none";
     }
 
-    function deleteTicket(id) {
-      tickets = tickets.filter(t => t.id !== id);
-      saveAndRender();
-    }
-
-    function saveAndRender() {
-      localStorage.setItem("onfon_tickets", JSON.stringify(tickets));
-      renderTickets();
-    }
-
-    function renderTickets() {
-      const filter = document.getElementById("filterStatus").value;
-      const filtered = filter === "All" ? tickets : tickets.filter(t => t.status === filter);
-
-      document.getElementById("totalCount").innerText = tickets.length;
-      document.getElementById("openCount").innerText = tickets.filter(t => t.status === "Open").length;
-      document.getElementById("escCount").innerText = tickets.filter(t => t.status === "Escalated").length;
-      document.getElementById("resCount").innerText = tickets.filter(t => t.status === "Resolved").length;
-
-      const list = document.getElementById("ticketList");
-      if (!filtered.length) {
-        list.innerHTML = "<p style='color:#6f6f6f;'>No tickets logged yet.</p>";
-        return;
-      }
-
-      list.innerHTML = filtered.map(t => `
-        <div class="ticket-card ${t.status}">
-          <div class="ticket-top">
-            <span>${t.refId} • ${t.category} (${t.channel})</span>
-            <span class="tag ${t.status}">${t.status}</span>
-          </div>
-          <p style="margin:6px 0; font-size:0.9rem;">${t.notes || "No notes added."}</p>
-          <small style="color:#6f6f6f;">Logged at ${t.time}</small>
-          <div class="actions">
-            <button class="outline" onclick="updateStatus(${t.id}, 'Open')">Mark Open</button>
